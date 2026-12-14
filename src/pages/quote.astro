@@ -1,0 +1,356 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Quotation Generator | Vishwakarma Aircon"
+  description="Internal quotation generator."
+  noindex={true}
+>
+  <section class="bg-gradient-to-r from-sky-500 to-cyan-400 pt-28 pb-8 text-center">
+    <h1 class="font-heading text-3xl font-bold text-crisp-white">Quotation Generator</h1>
+  </section>
+
+  <!-- PIN gate -->
+  <section id="gate" class="py-12 bg-crisp-white">
+    <div class="max-w-sm mx-auto px-4 text-center">
+      <p class="mb-3 font-medium text-deep-navy">Enter PIN to continue</p>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off"
+        class="w-full rounded-lg border border-slate-300 px-4 py-3 text-center text-lg tracking-widest" />
+      <p id="pinErr" class="hidden mt-2 text-sm text-red-600">Wrong PIN</p>
+      <button id="pinBtn" class="mt-4 w-full rounded-lg bg-ice-blue py-3 font-semibold text-white">Unlock</button>
+    </div>
+  </section>
+
+  <!-- Form -->
+  <section id="app" class="hidden py-8 bg-crisp-white">
+    <form id="qform" class="max-w-2xl mx-auto px-4 space-y-6" autocomplete="off">
+
+      <div class="rounded-xl bg-white p-4 shadow space-y-3">
+        <h2 class="font-heading font-semibold text-deep-navy">Quotation</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block text-sm">Quotation No.
+            <input id="qno" class="fld" /></label>
+          <label class="block text-sm">Date
+            <input id="qdate" type="date" class="fld" /></label>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-white p-4 shadow space-y-3">
+        <h2 class="font-heading font-semibold text-deep-navy">Client</h2>
+        <label class="block text-sm">Name *
+          <input id="cname" required class="fld" placeholder="e.g. Mrs. Kanika Ji" /></label>
+        <label class="block text-sm">Phone
+          <input id="cphone" type="tel" inputmode="tel" class="fld" /></label>
+        <label class="block text-sm">Address
+          <textarea id="caddr" rows="2" class="fld"></textarea></label>
+        <label class="block text-sm">Site / Project
+          <input id="csite" class="fld" /></label>
+      </div>
+
+      <div class="rounded-xl bg-white p-4 shadow space-y-3">
+        <h2 class="font-heading font-semibold text-deep-navy">Items</h2>
+        <div id="items" class="space-y-4"></div>
+        <button type="button" id="addItem"
+          class="w-full rounded-lg border-2 border-dashed border-ice-blue py-3 font-semibold text-ice-blue">+ Add item</button>
+        <div class="flex justify-between border-t pt-3 text-lg font-bold text-deep-navy">
+          <span>Total</span><span id="grand">Rs. 0.00</span>
+        </div>
+        <p id="words" class="text-sm text-slate-gray"></p>
+      </div>
+
+      <div class="rounded-xl bg-white p-4 shadow space-y-3">
+        <h2 class="font-heading font-semibold text-deep-navy">Note & Terms</h2>
+        <label class="block text-sm">Note
+          <textarea id="note" rows="3" class="fld">If any size / specification changes, the amount will change accordingly as per the rates. Rates are per unit as shown; final amount on actual measurement.</textarea></label>
+        <label class="block text-sm">Valid for (days)
+          <input id="valid" type="number" inputmode="numeric" value="15" class="fld" /></label>
+        <label class="block text-sm">Terms (one per line)
+          <textarea id="terms" rows="4" class="fld">50% advance with order, balance on completion.
+Taxes / GST extra as applicable, unless stated.
+Any change in size will change the amount as per the rates.</textarea></label>
+      </div>
+
+      <div class="space-y-3 pb-10">
+        <button type="submit" class="w-full rounded-lg bg-deep-navy py-4 text-lg font-semibold text-white">Download PDF</button>
+        <button type="button" id="shareBtn" class="hidden w-full rounded-lg bg-cool-green py-4 text-lg font-semibold text-white">Share (WhatsApp etc.)</button>
+        <p id="msg" class="text-center text-sm text-slate-gray"></p>
+      </div>
+    </form>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .fld { margin-top: 0.25rem; width: 100%; border: 1px solid #cbd5e1; border-radius: 0.5rem; padding: 0.65rem 0.75rem; font-size: 16px; background: #fff; }
+  .fld:focus { outline: 2px solid #0EA5E9; border-color: #0EA5E9; }
+</style>
+
+<script>
+  // Light lock only (client-side). Change the PIN here.
+  const PIN = '1947';
+  const $ = (id: string) => document.getElementById(id) as any;
+
+  // ---------- helpers ----------
+  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  function below1000(n: number): string {
+    let s = '';
+    if (n >= 100) { s += ones[Math.floor(n / 100)] + ' Hundred '; n %= 100; }
+    if (n >= 20) { s += tens[Math.floor(n / 10)] + (n % 10 ? '-' + ones[n % 10] : '') + ' '; }
+    else if (n > 0) s += ones[n] + ' ';
+    return s;
+  }
+  function intWords(n: number): string {
+    if (n === 0) return 'Zero';
+    let s = '';
+    const cr = Math.floor(n / 1e7); n %= 1e7;
+    const lk = Math.floor(n / 1e5); n %= 1e5;
+    const th = Math.floor(n / 1e3); n %= 1e3;
+    if (cr) s += below1000(cr) + 'Crore ';
+    if (lk) s += below1000(lk) + 'Lakh ';
+    if (th) s += below1000(th) + 'Thousand ';
+    s += below1000(n);
+    return s.trim();
+  }
+  function amountWords(total: number): string {
+    const r = Math.floor(total);
+    const p = Math.round((total - r) * 100);
+    let s = 'Rupees ' + intWords(r);
+    if (p) s += ' and ' + intWords(p) + ' Paise';
+    return s + ' Only';
+  }
+  const fmt = (n: number) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const num = (v: string) => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+
+  // ---------- gate ----------
+  function unlock() { $('gate').classList.add('hidden'); $('app').classList.remove('hidden'); sessionStorage.setItem('vq_ok', '1'); }
+  if (sessionStorage.getItem('vq_ok') === '1') unlock();
+  $('pinBtn').addEventListener('click', () => { $('pin').value === PIN ? unlock() : $('pinErr').classList.remove('hidden'); });
+  $('pin').addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); $('pinBtn').click(); } });
+
+  // ---------- defaults ----------
+  const last = parseInt(localStorage.getItem('vq_last') || '78', 10);
+  $('qno').value = String(last + 1).padStart(3, '0');
+  $('qdate').value = new Date().toISOString().slice(0, 10);
+
+  // ---------- items ----------
+  const UNITS = ['R.F.', 'R.M.', 'Nos', 'Sq.Ft', 'Lot'];
+  function addItem(d: any = {}) {
+    const el = document.createElement('div');
+    el.className = 'item rounded-lg border border-slate-200 p-3 space-y-2';
+    el.innerHTML = `
+      <div class="flex justify-between items-center">
+        <span class="no font-semibold text-sm text-deep-navy"></span>
+        <button type="button" class="rm text-sm text-red-600">Remove</button>
+      </div>
+      <textarea class="fld desc" rows="2" placeholder="Description" required>${d.desc || ''}</textarea>
+      <div class="grid grid-cols-3 gap-2">
+        <label class="text-xs">Rate (Rs.)<input class="fld rate" type="number" step="any" inputmode="decimal" value="${d.rate ?? ''}" required /></label>
+        <label class="text-xs">Qty / Length<input class="fld qty" type="number" step="any" inputmode="decimal" value="${d.qty ?? ''}" required /></label>
+        <label class="text-xs">Unit<select class="fld unit">${UNITS.map(u => `<option ${u === (d.unit || 'R.F.') ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
+      </div>
+      <div class="text-right text-sm">Amount: <b class="amt">Rs. 0.00</b></div>`;
+    el.querySelector('.rm').addEventListener('click', () => { el.remove(); recalc(); });
+    el.addEventListener('input', recalc);
+    $('items').appendChild(el);
+    recalc();
+  }
+  function readItems() {
+    return Array.from(document.querySelectorAll('.item')).map((el: any) => {
+      const rate = num(el.querySelector('.rate').value), qty = num(el.querySelector('.qty').value);
+      return { desc: el.querySelector('.desc').value.trim(), rate, qty, unit: el.querySelector('.unit').value, amt: rate * qty };
+    });
+  }
+  function recalc() {
+    let total = 0;
+    document.querySelectorAll('.item').forEach((el: any, i: number) => {
+      el.querySelector('.no').textContent = 'Item ' + (i + 1);
+      const a = num(el.querySelector('.rate').value) * num(el.querySelector('.qty').value);
+      el.querySelector('.amt').textContent = 'Rs. ' + fmt(a);
+      total += a;
+    });
+    $('grand').textContent = 'Rs. ' + fmt(total);
+    $('words').textContent = total > 0 ? amountWords(total) : '';
+  }
+  $('addItem').addEventListener('click', () => addItem());
+  addItem();
+
+  // ---------- PDF ----------
+  const C = { navy: [15, 23, 42], ice: [14, 165, 233], teal: [6, 182, 212], deep: [3, 105, 161], line: [203, 213, 225], light: [241, 245, 249], grey: [85, 85, 85], ink: [34, 34, 34] };
+
+  async function logoData(): Promise<string | null> {
+    try {
+      const blob = await (await fetch('/images/logo.png')).blob();
+      return await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.readAsDataURL(blob); });
+    } catch { return null; }
+  }
+
+  async function buildPdf(): Promise<{ blob: Blob; name: string }> {
+    const { jsPDF } = await import('jspdf');
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 210, H = 297, M = 15;
+    const fill = (c: number[]) => doc.setFillColor(c[0], c[1], c[2]);
+    const text = (c: number[]) => doc.setTextColor(c[0], c[1], c[2]);
+    const stroke = (c: number[]) => doc.setDrawColor(c[0], c[1], c[2]);
+
+    const items = readItems();
+    const total = items.reduce((s, i) => s + i.amt, 0);
+    const qno = $('qno').value.trim() || '---';
+    const d = $('qdate').value ? new Date($('qdate').value) : new Date();
+    const dateStr = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const valid = $('valid').value || '15';
+
+    function header() {
+      fill(C.navy); doc.rect(0, 0, W, 38, 'F');
+      fill([255, 255, 255]); doc.roundedRect(M, 7, 26, 26, 3, 3, 'F');
+      if (logo) doc.addImage(logo, 'PNG', M + 3, 10, 20, 16);
+      const tx = M + 32;
+      text([255, 255, 255]);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(21); doc.text('VISHWAKARMA AIRCON', tx, 17);
+      doc.setFontSize(19); doc.text('QUOTATION', W - M, 17, { align: 'right' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6);
+      doc.text('H.No. 447, Tikkiwalon Ka Chowk, Tikkiwalon Ka Rasta, Kishanpole Bazar, Jaipur - 302001', tx, 24);
+      doc.text('Mob: 9928731910   |   PAN: AQHPJ4651R', tx, 29);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
+      doc.text('www.vishwakarmaaircon.com', tx, 34.5);
+      doc.link(tx, 31.5, 48, 4.5, { url: 'https://www.vishwakarmaaircon.com/' });
+      fill(C.ice); doc.rect(0, 38, W * 0.7, 2, 'F'); fill(C.teal); doc.rect(W * 0.7, 38, W * 0.3, 2, 'F');
+    }
+    function footer() {
+      fill(C.navy); doc.rect(0, H - 9, W, 9, 'F'); text([255, 255, 255]);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+      doc.text('Thank you for your business  |  www.vishwakarmaaircon.com  |  Mob: 9928731910', W / 2, H - 3.4, { align: 'center' });
+    }
+    const logo = await logoData();
+    header(); footer();
+
+    // meta
+    let y = 49;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); text(C.deep);
+    doc.text('QUOTATION NO.:', M, y); doc.text('DATE:', W / 2 + 10, y);
+    text([192, 57, 43]); doc.setFontSize(11); doc.text(qno, M + 30, y);
+    text(C.ink); doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(dateStr, W / 2 + 22, y);
+    doc.setFontSize(8.5); text(C.grey); doc.text(`Valid for: ${valid} days from date of issue`, W / 2 + 10, y + 5);
+
+    // client
+    y += 10;
+    const addrLines = doc.splitTextToSize($('caddr').value.trim() || ' ', W - 2 * M - 34);
+    const boxH = 26 + Math.max(1, addrLines.length) * 5;
+    fill(C.light); doc.rect(M, y - 5, W - 2 * M, boxH, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); text(C.deep); doc.text('QUOTATION FOR', M + 4, y);
+    stroke(C.line); doc.setLineWidth(0.2);
+    const lab = (l: string, v: string, yy: number, x = M + 4, x2 = W - M - 4, lw = 22) => {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); text(C.grey); doc.text(l, x, yy);
+      doc.line(x + lw, yy + 1.5, x2, yy + 1.5);
+      if (v) { text([17, 17, 17]); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text(v, x + lw + 2, yy - 0.5); }
+    };
+    lab('Name', $('cname').value.trim(), y + 9);
+    lab('Address', '', y + 17);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); text([17, 17, 17]);
+    addrLines.forEach((ln: string, i: number) => doc.text(ln, M + 30, y + 16.5 + i * 5));
+    const py = y + 17 + Math.max(1, addrLines.length) * 5 + 1;
+    lab('Phone', $('cphone').value.trim(), py, M + 4, W / 2 - 4, 14);
+    lab('Site / Project', $('csite').value.trim(), py, W / 2 + 2, W - M - 4, 24);
+    y = y - 5 + boxH + 6;
+
+    // table
+    const cx = [M, M + 12, M + 88, M + 113, M + 140, W - M];
+    const heads = ['S.No.', 'Description', 'Rate (Rs.)', 'Qty. / Length', 'Amount (Rs.)'];
+    const drawHead = (yy: number) => {
+      fill(C.navy); doc.rect(M, yy, W - 2 * M, 8, 'F'); text([255, 255, 255]);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+      heads.forEach((h, i) => doc.text(h, (cx[i] + cx[i + 1]) / 2, yy + 5.4, { align: 'center' }));
+    };
+    const frame = (y1: number, y2: number) => {
+      stroke(C.navy); doc.setLineWidth(0.3); doc.rect(M, y1, W - 2 * M, y2 - y1);
+      cx.slice(1, -1).forEach((x) => doc.line(x, y1, x, y2));
+    };
+    const LIMIT = H - 30;
+    let tTop = y; drawHead(y); y += 8; let segTop = tTop;
+    doc.setFontSize(9);
+    items.forEach((it, i) => {
+      const lines = doc.splitTextToSize(it.desc, cx[2] - cx[1] - 4);
+      const rh = Math.max(11, lines.length * 4.4 + 5);
+      if (y + rh > LIMIT) { frame(segTop, y); doc.addPage(); header(); footer(); y = 48; segTop = y; drawHead(y); y += 8; }
+      text(C.ink);
+      doc.setFont('helvetica', 'bold'); doc.text(String(i + 1), (cx[0] + cx[1]) / 2, y + 6, { align: 'center' });
+      doc.setFont('helvetica', 'normal'); doc.text(lines, cx[1] + 2, y + 6);
+      doc.setFontSize(8.5);
+      doc.text(`${fmt(it.rate)} / ${it.unit}`, (cx[2] + cx[3]) / 2, y + 6, { align: 'center' });
+      doc.text(`${it.qty} ${it.unit}`, (cx[3] + cx[4]) / 2, y + 6, { align: 'center' });
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text(fmt(it.amt), cx[5] - 3, y + 6, { align: 'right' });
+      y += rh; stroke(C.line); doc.setLineWidth(0.15); doc.line(M, y, W - M, y);
+    });
+    // note area
+    const note = $('note').value.trim();
+    const noteLines = note ? doc.splitTextToSize(note, cx[2] - cx[1] - 4) : [];
+    const bodyEnd = Math.max(y + (noteLines.length ? noteLines.length * 4.2 + 12 : 8), Math.min(segTop + 95, LIMIT - 20));
+    if (noteLines.length) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); text([138, 28, 28]); doc.text('NOTE:', cx[1] + 2, y + 6);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); text(C.ink); doc.text(noteLines, cx[1] + 2, y + 11);
+    }
+    frame(segTop, bodyEnd);
+    // total row
+    const tr = bodyEnd + 17;
+    if (tr > H - 12) { doc.addPage(); header(); footer(); }
+    const ty = tr > H - 12 ? 48 : bodyEnd;
+    stroke(C.navy); doc.setLineWidth(0.3); doc.rect(M, ty, W - 2 * M, 17);
+    doc.line(cx[3], ty, cx[3], ty + 17); doc.line(cx[4], ty, cx[4], ty + 17);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); text(C.grey); doc.text('Amount (in words):', M + 3, ty + 6);
+    const wl = doc.splitTextToSize(amountWords(total), cx[3] - M - 8);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); text([17, 17, 17]); doc.text(wl, M + 3, ty + 11);
+    doc.setFontSize(11); text(C.deep); doc.text('TOTAL', (cx[3] + cx[4]) / 2, ty + 10, { align: 'center' });
+    doc.setFontSize(11.5); text([17, 17, 17]); doc.text('Rs. ' + fmt(total), cx[5] - 3, ty + 10, { align: 'right' });
+
+    // terms
+    let ty2 = ty + 26;
+    const terms = [`Quotation valid for ${valid} days from the date of issue.`, ...$('terms').value.split('\n').map((t: string) => t.trim()).filter(Boolean)];
+    if (ty2 + terms.length * 4.6 + 25 > H - 10) { doc.addPage(); header(); footer(); ty2 = 52; }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); text(C.deep); doc.text('TERMS & CONDITIONS', M, ty2);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); text(C.ink);
+    let yy = ty2 + 5.5;
+    terms.forEach((t, i) => { const l = doc.splitTextToSize(`${i + 1}. ${t}`, W - 2 * M); doc.text(l, M, yy); yy += l.length * 4.3 + 0.6; });
+    // signatures
+    const sy = Math.max(yy + 18, 0);
+    if (sy > H - 14) { doc.addPage(); header(); footer(); }
+    const sY = sy > H - 14 ? 60 : sy;
+    stroke(C.grey); doc.setLineWidth(0.2);
+    doc.line(M, sY, M + 55, sY); doc.line(W - M - 60, sY, W - M, sY);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); text(C.ink); doc.text('For VISHWAKARMA AIRCON', W - M, sY - 3, { align: 'right' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+    doc.text("Customer's Sign.", M, sY + 4.5); doc.text('Authorised Signatory', W - M, sY + 4.5, { align: 'right' });
+
+    const safe = ($('cname').value.trim() || 'Client').replace(/[^\w]+/g, '_');
+    return { blob: doc.output('blob'), name: `Quotation_${qno}_${safe}.pdf` };
+  }
+
+  function bump() {
+    const n = parseInt($('qno').value, 10);
+    if (!isNaN(n)) { localStorage.setItem('vq_last', String(n)); }
+  }
+
+  $('qform').addEventListener('submit', async (e: Event) => {
+    e.preventDefault();
+    $('msg').textContent = 'Creating PDF…';
+    try {
+      const { blob, name } = await buildPdf();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      bump(); $('msg').textContent = 'Downloaded: ' + name;
+    } catch (err) { console.error(err); $('msg').textContent = 'Could not create PDF. Please try again.'; }
+  });
+
+  if ((navigator as any).canShare && (navigator as any).share) {
+    $('shareBtn').classList.remove('hidden');
+    $('shareBtn').addEventListener('click', async () => {
+      if (!$('qform').reportValidity()) return;
+      try {
+        const { blob, name } = await buildPdf();
+        const file = new File([blob], name, { type: 'application/pdf' });
+        if ((navigator as any).canShare({ files: [file] })) { await (navigator as any).share({ files: [file], title: name }); bump(); }
+        else $('msg').textContent = 'Sharing not supported here — use Download.';
+      } catch (err) { console.error(err); }
+    });
+  }
+</script>

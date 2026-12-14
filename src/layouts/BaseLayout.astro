@@ -11,9 +11,10 @@ export interface Props {
   canonical?: string;
   ogImage?: string;
   jsonLd?: object;
+  noindex?: boolean;
 }
 
-const { title, description, canonical, ogImage, jsonLd } = Astro.props;
+const { title, description, canonical, ogImage, jsonLd, noindex } = Astro.props;
 ---
 
 <!doctype html>
@@ -26,6 +27,7 @@ const { title, description, canonical, ogImage, jsonLd } = Astro.props;
       canonical={canonical}
       ogImage={ogImage}
       jsonLd={jsonLd}
+      noindex={noindex}
     />
   </head>
   <body class="bg-crisp-white text-slate-gray font-body antialiased">
