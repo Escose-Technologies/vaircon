@@ -178,16 +178,22 @@ Any change in size will change the amount as per the rates.</textarea></label>
   // ---------- PDF ----------
   const C = { navy: [15, 23, 42], ice: [14, 165, 233], teal: [6, 182, 212], deep: [3, 105, 161], line: [203, 213, 225], light: [241, 245, 249], grey: [85, 85, 85], ink: [34, 34, 34] };
 
+  // Downscale logo to a small JPEG on white (keeps the PDF in KBs)
   async function logoData(): Promise<string | null> {
     try {
       const blob = await (await fetch('/images/logo.png')).blob();
-      return await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.readAsDataURL(blob); });
+      const bmp = await createImageBitmap(blob);
+      const w = 240, h = Math.round((bmp.height / bmp.width) * w);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d') as CanvasRenderingContext2D;
+      cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(bmp, 0, 0, w, h);
+      return cv.toDataURL('image/jpeg', 0.85);
     } catch { return null; }
   }
 
   async function buildPdf(): Promise<{ blob: Blob; name: string }> {
     const { jsPDF } = await import('jspdf');
-    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
     const W = 210, H = 297, M = 15;
     const fill = (c: number[]) => doc.setFillColor(c[0], c[1], c[2]);
     const text = (c: number[]) => doc.setTextColor(c[0], c[1], c[2]);
@@ -203,7 +209,7 @@ Any change in size will change the amount as per the rates.</textarea></label>
     function header() {
       fill(C.navy); doc.rect(0, 0, W, 38, 'F');
       fill([255, 255, 255]); doc.roundedRect(M, 7, 26, 26, 3, 3, 'F');
-      if (logo) doc.addImage(logo, 'PNG', M + 3, 10, 20, 16);
+      if (logo) doc.addImage(logo, 'JPEG', M + 3, 10, 20, 15.4);
       const tx = M + 32;
       text([255, 255, 255]);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(21); doc.text('VISHWAKARMA AIRCON', tx, 17);
@@ -233,9 +239,9 @@ Any change in size will change the amount as per the rates.</textarea></label>
     doc.setFontSize(8.5); text(C.grey); doc.text(`Valid for: ${valid} days from date of issue`, W / 2 + 10, y + 5);
 
     // client
-    y += 10;
+    y += 13;
     const addrLines = doc.splitTextToSize($('caddr').value.trim() || ' ', W - 2 * M - 34);
-    const boxH = 26 + Math.max(1, addrLines.length) * 5;
+    const boxH = 29 + Math.max(1, addrLines.length) * 5;
     fill(C.light); doc.rect(M, y - 5, W - 2 * M, boxH, 'F');
     doc.setFont('helvetica', 'bold'); doc.setFontSize(10); text(C.deep); doc.text('QUOTATION FOR', M + 4, y);
     stroke(C.line); doc.setLineWidth(0.2);
@@ -248,7 +254,7 @@ Any change in size will change the amount as per the rates.</textarea></label>
     lab('Address', '', y + 17);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); text([17, 17, 17]);
     addrLines.forEach((ln: string, i: number) => doc.text(ln, M + 30, y + 16.5 + i * 5));
-    const py = y + 17 + Math.max(1, addrLines.length) * 5 + 1;
+    const py = y + 17 + Math.max(1, addrLines.length) * 5 + 3;
     lab('Phone', $('cphone').value.trim(), py, M + 4, W / 2 - 4, 14);
     lab('Site / Project', $('csite').value.trim(), py, W / 2 + 2, W - M - 4, 24);
     y = y - 5 + boxH + 6;
