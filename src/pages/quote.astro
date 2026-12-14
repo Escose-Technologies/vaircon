@@ -11,19 +11,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <h1 class="font-heading text-3xl font-bold text-crisp-white">Quotation Generator</h1>
   </section>
 
-  <!-- PIN gate -->
-  <section id="gate" class="py-12 bg-crisp-white">
-    <div class="max-w-sm mx-auto px-4 text-center">
-      <p class="mb-3 font-medium text-deep-navy">Enter PIN to continue</p>
-      <input id="pin" type="password" inputmode="numeric" autocomplete="off"
-        class="w-full rounded-lg border border-slate-300 px-4 py-3 text-center text-lg tracking-widest" />
-      <p id="pinErr" class="hidden mt-2 text-sm text-red-600">Wrong PIN</p>
-      <button id="pinBtn" class="mt-4 w-full rounded-lg bg-ice-blue py-3 font-semibold text-white">Unlock</button>
-    </div>
-  </section>
-
   <!-- Form -->
-  <section id="app" class="hidden py-8 bg-crisp-white">
+  <section id="app" class="py-8 bg-crisp-white">
     <form id="qform" class="max-w-2xl mx-auto px-4 space-y-6" autocomplete="off">
 
       <div class="rounded-xl bg-white p-4 shadow space-y-3">
@@ -86,8 +75,6 @@ Any change in size will change the amount as per the rates.</textarea></label>
 </style>
 
 <script>
-  // Light lock only (client-side). Change the PIN here.
-  const PIN = '1947';
   const $ = (id: string) => document.getElementById(id) as any;
 
   // ---------- helpers ----------
@@ -121,12 +108,6 @@ Any change in size will change the amount as per the rates.</textarea></label>
   }
   const fmt = (n: number) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const num = (v: string) => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
-
-  // ---------- gate ----------
-  function unlock() { $('gate').classList.add('hidden'); $('app').classList.remove('hidden'); sessionStorage.setItem('vq_ok', '1'); }
-  if (sessionStorage.getItem('vq_ok') === '1') unlock();
-  $('pinBtn').addEventListener('click', () => { $('pin').value === PIN ? unlock() : $('pinErr').classList.remove('hidden'); });
-  $('pin').addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); $('pinBtn').click(); } });
 
   // ---------- defaults ----------
   const last = parseInt(localStorage.getItem('vq_last') || '78', 10);
