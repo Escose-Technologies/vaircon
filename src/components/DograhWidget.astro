@@ -1,0 +1,27 @@
+---
+// Floating "talk to our AI agent" call widget (Dograh).
+// Script is served from the public Dograh host (never localhost). Override with env vars if the host changes.
+const widgetBase = import.meta.env.PUBLIC_DOGRAH_WIDGET_URL || 'https://vagent.escose.com/embed/dograh-widget.js';
+const token = import.meta.env.PUBLIC_DOGRAH_EMBED_TOKEN || 'emb_AWkAgmGdlZ4h5FZAf5jgOzPUO-Gl72Ooh7MrX39ScLY';
+const apiEndpoint = import.meta.env.PUBLIC_DOGRAH_API_ENDPOINT || 'https://vagent.escose.com';
+const src = widgetBase
+  ? `${widgetBase}?token=${token}&environment=production&apiEndpoint=${apiEndpoint}`
+  : '';
+---
+
+{src && (
+  <script is:inline define:vars={{ src }}>
+    (function (d, s, id) {
+      var js, fjs = d.getElementsByTagName(s)[0];
+      if (d.getElementById(id)) return;
+      js = d.createElement(s); js.id = id;
+      js.src = src;
+      js.setAttribute('data-dograh-context', JSON.stringify({
+        page_url: window.location.href,
+        today: new Date().toISOString().slice(0, 10)
+      }));
+      js.async = true;
+      fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'dograh-widget'));
+  </script>
+)}

@@ -3,6 +3,7 @@ import SEO from '../components/SEO.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
+import DograhWidget from '../components/DograhWidget.astro';
 import '../styles/global.css';
 
 export interface Props {
@@ -37,6 +38,7 @@ const { title, description, canonical, ogImage, jsonLd, noindex } = Astro.props;
     </main>
     <Footer />
     <WhatsAppButton />
+    {!noindex && <DograhWidget />}
     <script is:inline>
       (function () {
         var animClasses = ['fade-up', 'fade-in', 'slide-left', 'slide-right', 'scale-in', 'count-pop'];
