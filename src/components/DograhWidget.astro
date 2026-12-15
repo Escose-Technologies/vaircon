@@ -1,27 +1,82 @@
 ---
-// Floating "talk to our AI agent" call widget (Dograh).
-// Script is served from the public Dograh host (never localhost). Override with env vars if the host changes.
-const widgetBase = import.meta.env.PUBLIC_DOGRAH_WIDGET_URL || 'https://vagent.escose.com/embed/dograh-widget.js';
-const token = import.meta.env.PUBLIC_DOGRAH_EMBED_TOKEN || 'emb_AWkAgmGdlZ4h5FZAf5jgOzPUO-Gl72Ooh7MrX39ScLY';
-const apiEndpoint = import.meta.env.PUBLIC_DOGRAH_API_ENDPOINT || 'https://vagent.escose.com';
-const src = widgetBase
-  ? `${widgetBase}?token=${token}&environment=production&apiEndpoint=${apiEndpoint}`
-  : '';
+// Custom floating voice-assistant button (bottom-left) driving the Dograh headless engine.
+// Requires embed mode = "Headless" in the Dograh dashboard, otherwise Dograh's own button also shows.
 ---
 
-{src && (
-  <script is:inline define:vars={{ src }}>
-    (function (d, s, id) {
-      var js, fjs = d.getElementsByTagName(s)[0];
-      if (d.getElementById(id)) return;
-      js = d.createElement(s); js.id = id;
-      js.src = src;
-      js.setAttribute('data-dograh-context', JSON.stringify({
-        page_url: window.location.href,
-        today: new Date().toISOString().slice(0, 10)
-      }));
-      js.async = true;
-      fjs.parentNode.insertBefore(js, fjs);
-    }(document, 'script', 'dograh-widget'));
-  </script>
-)}
+<!-- Vishwakarma Aircon — AI voice assistant (custom floating button, left side) -->
+<style is:global>
+  #va-agent{position:fixed;left:20px;bottom:24px;z-index:99999;display:flex;align-items:center;gap:10px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  #va-agent-btn{position:relative;width:60px;height:60px;border-radius:50%;border:0;cursor:pointer;color:#fff;background:#0b6bcb;box-shadow:0 6px 20px rgba(11,107,203,.45);display:flex;align-items:center;justify-content:center;transition:transform .15s,background .2s}
+  #va-agent-btn:hover{transform:scale(1.07)}
+  #va-agent-btn:focus-visible{outline:3px solid #9cc7f5;outline-offset:3px}
+  #va-agent-btn svg{width:28px;height:28px;fill:currentColor}
+  #va-agent[data-s="idle"] #va-agent-btn::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #0b6bcb;animation:va-ping 2s infinite}
+  #va-agent[data-s="connecting"] #va-agent-btn{background:#6b7a8c;box-shadow:none}
+  #va-agent[data-s="connecting"] #va-agent-btn svg{animation:va-spin 1s linear infinite}
+  #va-agent[data-s="connected"] #va-agent-btn{background:#d92d20;box-shadow:0 6px 20px rgba(217,45,32,.45)}
+  #va-agent[data-s="failed"] #va-agent-btn{background:#b54708}
+  #va-agent-label{background:#fff;color:#12263a;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.15);white-space:nowrap;max-width:60vw}
+  @keyframes va-ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+  @keyframes va-spin{to{transform:rotate(360deg)}}
+  @media (max-width:480px){#va-agent{left:12px;bottom:16px}#va-agent-btn{width:54px;height:54px}}
+  /* Hide Dograh's own bottom-right button; our custom mic button drives the call via window.DograhWidget */
+  #dograh-widget-cta{display:none!important}
+  @media (prefers-reduced-motion:reduce){#va-agent *{animation:none!important}}
+</style>
+
+<div id="va-agent" data-s="idle">
+  <button id="va-agent-btn" type="button" aria-label="Talk to Vishwakarma Aircon AI assistant">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+  </button>
+  <span id="va-agent-label">Talk to our AI assistant</span>
+</div>
+
+<!-- Dograh engine (no built-in UI: set embed mode to "Headless" in the dashboard) -->
+<script is:inline>
+  (function(d, s, id) {
+    var js, fjs = d.getElementsByTagName(s)[0];
+    if (d.getElementById(id)) return;
+    js = d.createElement(s); js.id = id;
+    js.src = 'https://vagent.escose.com/embed/dograh-widget.js?token=emb_AWkAgmGdlZ4h5FZAf5jgOzPUO-Gl72Ooh7MrX39ScLY&environment=production&apiEndpoint=https://vagent.escose.com';
+    js.setAttribute('data-dograh-context', JSON.stringify({
+      page_url: window.location.href,
+      today: new Date().toISOString().slice(0, 10)
+    }));
+    js.async = true;
+    fjs.parentNode.insertBefore(js, fjs);
+  }(document, 'script', 'dograh-widget'));
+</script>
+
+<script is:inline>
+(function () {
+  var root = document.getElementById('va-agent');
+  var btn = document.getElementById('va-agent-btn');
+  var label = document.getElementById('va-agent-label');
+  var status = 'idle', timer = null, secs = 0;
+  var TEXT = { idle: 'Talk to our AI assistant', connecting: 'Connecting…', connected: 'Listening… tap to end', failed: 'Could not connect — tap to retry' };
+
+  function render(s) {
+    status = s; root.setAttribute('data-s', s);
+    btn.setAttribute('aria-label', s === 'connected' || s === 'connecting' ? 'End call' : 'Talk to Vishwakarma Aircon AI assistant');
+    if (s !== 'connected') { clearInterval(timer); timer = null; label.textContent = TEXT[s] || TEXT.idle; return; }
+    secs = 0;
+    timer = setInterval(function () { secs++; label.textContent = 'On call ' + Math.floor(secs/60) + ':' + String(secs%60).padStart(2,'0') + ' · tap to end'; }, 1000);
+    label.textContent = TEXT.connected;
+  }
+
+  btn.addEventListener('click', function () {
+    var w = window.DograhWidget;
+    if (!w) { label.textContent = 'Loading… try again in a moment'; return; }
+    if (status === 'connected' || status === 'connecting') w.end(); else w.start();
+  });
+
+  var tries = 0;
+  (function wire() {
+    var w = window.DograhWidget;
+    if (!w) { if (tries++ < 100) setTimeout(wire, 100); return; }
+    w.onStatusChange(function (s) { render(s === 'idle' ? 'idle' : s); });
+    w.onCallEnd(function () { if (status !== 'failed') render('idle'); });
+    w.onError(function (e) { console.error('Voice assistant error:', e && e.message); render('failed'); });
+  })();
+})();
+</script>
