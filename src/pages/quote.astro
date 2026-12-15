@@ -209,6 +209,7 @@ Any change in size will change the amount as per the rates.</textarea></label>
       doc.text('Thank you for your business  |  www.vishwakarmaaircon.com  |  Mob: 9928731910', W / 2, H - 3.4, { align: 'center' });
     }
     const logo = await logoData();
+    const QR = await (await import('qrcode')).toDataURL('https://g.page/r/CY2ojTKGu0GoEBM/review', { margin: 1, width: 240, errorCorrectionLevel: 'M' });
     header(); footer();
 
     // meta
@@ -296,9 +297,13 @@ Any change in size will change the amount as per the rates.</textarea></label>
     doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); text(C.deep); doc.text('TERMS & CONDITIONS', M, ty2);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); text(C.ink);
     let yy = ty2 + 5.5;
-    terms.forEach((t, i) => { const l = doc.splitTextToSize(`${i + 1}. ${t}`, W - 2 * M); doc.text(l, M, yy); yy += l.length * 4.3 + 0.6; });
+    terms.forEach((t, i) => { const l = doc.splitTextToSize(`${i + 1}. ${t}`, W - 2 * M - 40); doc.text(l, M, yy); yy += l.length * 4.3 + 0.6; });
     // signatures
-    const sy = Math.max(yy + 18, 0);
+    const qx = W - M - 24;
+    doc.addImage(QR, 'PNG', qx, ty2 - 4, 24, 24);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); text(C.deep);
+    doc.text('Scan to review us on Google', qx + 12, ty2 + 23.5, { align: 'center' });
+    const sy = Math.max(yy + 18, ty2 + 38);
     if (sy > H - 14) { doc.addPage(); header(); footer(); }
     const sY = sy > H - 14 ? 60 : sy;
     stroke(C.grey); doc.setLineWidth(0.2);
