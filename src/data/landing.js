@@ -35,7 +35,7 @@ export const pages = [
   {
     slug: 'ac-installation-jaipur',
     nav: 'AC Installation',
-    title: 'AC Installation in Jaipur — Split & Window AC | Vishwakarma Aircon',
+    title: 'AC Installation in Jaipur | Vishwakarma Aircon',
     description: 'Professional AC installation in Jaipur: split, window, cassette and ductable ACs with copper piping, drain and wiring. Neat work, clear quotation. Call 9928731910.',
     h1: 'AC Installation Service in Jaipur',
     intro: 'A good installation decides how well an AC cools and how long it lasts. We install split, window, cassette and ductable ACs for homes and businesses in Jaipur, including copper piping, insulation, drain line and electrical connections.',
@@ -60,8 +60,8 @@ export const pages = [
   {
     slug: 'ac-for-builders-jaipur',
     nav: 'AC for Builders',
-    title: 'AC for Builders & Developers in Jaipur | Vishwakarma Aircon',
-    description: 'Bulk AC supply-side installation for builders, developers and housing projects in Jaipur: copper piping, drain, cabling, cable trays, multi-unit work. Call 9928731910.',
+    title: 'AC for Builders in Jaipur | Vishwakarma Aircon',
+    description: 'AC installation for builders and housing projects in Jaipur: copper piping, drain, cabling, cable trays, multi-unit work. Call 9928731910.',
     h1: 'AC Installation for Builders & Developers in Jaipur',
     intro: 'We handle the air-conditioning work for apartments, builder floors, villas and housing projects in Jaipur — from concealed copper piping and drain lines to cable trays and final installation — with a clear written quotation and rates you can compare.',
     covers: [
@@ -85,7 +85,7 @@ export const pages = [
   {
     slug: 'residential-ac-jaipur',
     nav: 'Home AC',
-    title: 'Home AC Service, Repair & Installation in Jaipur | Vishwakarma Aircon',
+    title: 'Home AC Service & Repair in Jaipur | Vishwakarma Aircon',
     description: 'AC repair, servicing and installation for homes and flats in Jaipur. Split, window and inverter ACs, all brands. Honest pricing. Call 9928731910.',
     h1: 'Residential AC Services in Jaipur',
     intro: 'From a single bedroom split AC to a whole-home setup, we install, repair and service air conditioners in houses, flats and villas across Jaipur — with tidy work that keeps your walls and interiors clean.',
@@ -108,7 +108,7 @@ export const pages = [
   {
     slug: 'commercial-ac-jaipur',
     nav: 'Commercial AC',
-    title: 'Commercial AC Installation & Service in Jaipur | Vishwakarma Aircon',
+    title: 'Commercial AC in Jaipur | Vishwakarma Aircon',
     description: 'Commercial AC solutions in Jaipur for offices, showrooms, shops, schools and malls: cassette, ductable and split AC installation, repair and AMC. Call 9928731910.',
     h1: 'Commercial AC Solutions in Jaipur',
     intro: 'Cooling for a business has to be reliable. We design, install and maintain AC systems for offices, showrooms, shops, clinics, schools and commercial buildings in Jaipur, and keep them running with planned maintenance.',
@@ -131,7 +131,7 @@ export const pages = [
   {
     slug: 'ac-amc-jaipur',
     nav: 'AC AMC',
-    title: 'AC AMC in Jaipur — Annual Maintenance Contract | Vishwakarma Aircon',
+    title: 'AC AMC in Jaipur | Vishwakarma Aircon',
     description: 'Annual maintenance contract (AMC) for ACs in Jaipur: scheduled servicing, priority repair support for homes, offices and shops. Call 9928731910.',
     h1: 'AC Annual Maintenance Contract (AMC) in Jaipur',
     intro: 'Regular servicing keeps an AC cooling well, lowers electricity use and avoids breakdowns in peak summer. Our AMC plans give homes, offices and shops in Jaipur scheduled servicing and dependable support through the year.',
@@ -196,7 +196,7 @@ export const pages = [
   {
     slug: 'ac-copper-piping-jaipur',
     nav: 'Copper Piping & Cable Tray',
-    title: 'AC Copper Piping & Cable Tray Work in Jaipur | Vishwakarma Aircon',
+    title: 'AC Copper Piping in Jaipur | Vishwakarma Aircon',
     description: 'AC copper piping with insulation, drain and cable work, plus cable tray installation in Jaipur. Rates per running foot / metre. Call 9928731910.',
     h1: 'AC Copper Piping, Drain, Cable & Cable Tray Work in Jaipur',
     intro: 'Neat, properly insulated copper piping is the backbone of every split AC system. We do copper piping with insulation, drain and cable work and cable tray installation for new homes, builder projects and commercial sites in Jaipur.',
