@@ -199,14 +199,14 @@ Any change in size will change the amount as per the rates.</textarea></label>
       doc.text('H.No. 447, Tikkiwalon Ka Chowk, Tikkiwalon Ka Rasta, Kishanpole Bazar, Jaipur - 302001', tx, 24);
       doc.text('Mob: 9928731910   |   PAN: AQHPJ4651R', tx, 29);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
-      doc.text('www.vishwakarmaaircon.com', tx, 34.5);
-      doc.link(tx, 31.5, 48, 4.5, { url: 'https://www.vishwakarmaaircon.com/' });
+      doc.text('vishwakarmaaircon.com', tx, 34.5);
+      doc.link(tx, 31.5, 48, 4.5, { url: 'https://vishwakarmaaircon.com/' });
       fill(C.ice); doc.rect(0, 38, W * 0.7, 2, 'F'); fill(C.teal); doc.rect(W * 0.7, 38, W * 0.3, 2, 'F');
     }
     function footer() {
       fill(C.navy); doc.rect(0, H - 9, W, 9, 'F'); text([255, 255, 255]);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
-      doc.text('Thank you for your business  |  www.vishwakarmaaircon.com  |  Mob: 9928731910', W / 2, H - 3.4, { align: 'center' });
+      doc.text('Thank you for your business  |  vishwakarmaaircon.com  |  Mob: 9928731910', W / 2, H - 3.4, { align: 'center' });
     }
     const logo = await logoData();
     const QR = await (await import('qrcode')).toDataURL('https://g.page/r/CY2ojTKGu0GoEBM/review', { margin: 1, width: 240, errorCorrectionLevel: 'M' });
