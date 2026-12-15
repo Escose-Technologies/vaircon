@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FAQAccordion from '../components/FAQAccordion.astro';
+import { pages, localities } from '../data/landing.js';
+
+export function getStaticPaths() {
+  return pages.map((p) => ({ params: { service: p.slug }, props: { page: p } }));
+}
+
+const { page } = Astro.props;
+const base = 'https://vishwakarmaaircon.com';
+const url = `${base}/${page.slug}`;
+const related = page.related.map((s) => pages.find((p) => p.slug === s)).filter(Boolean);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: page.h1,
+    serviceType: page.nav,
+    description: page.description,
+    url,
+    areaServed: { '@type': 'City', name: 'Jaipur' },
+    provider: { '@type': 'HVACBusiness', '@id': `${base}/#business`, name: 'Vishwakarma Aircon', telephone: '+919928731910', url: base },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: page.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: base + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Services', item: base + '/services' },
+      { '@type': 'ListItem', position: 3, name: page.nav, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout title={page.title} description={page.description} jsonLd={jsonLd} canonical={url}>
+  <section class="bg-gradient-to-r from-sky-500 to-cyan-400 pt-28 pb-14">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+      <nav class="text-sm text-white/80 mb-3" aria-label="Breadcrumb">
+        <a href="/" class="hover:underline">Home</a> / <a href="/services" class="hover:underline">Services</a> / <span>{page.nav}</span>
+      </nav>
+      <h1 class="font-heading text-3xl md:text-5xl font-bold text-crisp-white drop-shadow-md">{page.h1}</h1>
+      <p class="mt-4 text-lg text-white/95 max-w-3xl mx-auto">{page.intro}</p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a href="tel:9928731910" class="bg-deep-navy text-white px-6 py-3 rounded-xl font-semibold hover:opacity-90">Call 9928731910</a>
+        <a href="https://wa.me/919928731910?text=Hi,%20I%20need%20help%20with%20AC%20service" target="_blank" rel="noopener" class="bg-cool-green text-white px-6 py-3 rounded-xl font-semibold hover:opacity-90">WhatsApp Us</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 bg-crisp-white">
+    <div class="max-w-4xl mx-auto px-4 grid md:grid-cols-2 gap-10">
+      <div>
+        <h2 class="font-heading text-2xl font-bold text-deep-navy mb-4">What we cover</h2>
+        <ul class="space-y-2">
+          {page.covers.map((c) => (
+            <li class="flex gap-2"><span class="text-cool-green font-bold">✓</span><span>{c}</span></li>
+          ))}
+        </ul>
+        <p class="mt-5"><strong class="text-deep-navy">Who it's for:</strong> {page.forWho}</p>
+      </div>
+      <div>
+        <h2 class="font-heading text-2xl font-bold text-deep-navy mb-4">How it works</h2>
+        <ol class="space-y-3">
+          {page.steps.map((s, i) => (
+            <li class="flex gap-3"><span class="flex-shrink-0 w-7 h-7 rounded-full bg-ice-blue text-white text-sm font-bold flex items-center justify-center">{i + 1}</span><span>{s}</span></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 bg-gray-50">
+    <div class="max-w-4xl mx-auto px-4">
+      <h2 class="font-heading text-2xl font-bold text-deep-navy mb-4">Serving all of Jaipur</h2>
+      <p class="mb-4">Vishwakarma Aircon, based in Kishanpole Bazar, serves customers across Jaipur including:</p>
+      <p class="text-slate-gray">{localities.join(' • ')}.</p>
+    </div>
+  </section>
+
+  <section class="py-14 bg-crisp-white">
+    <div class="max-w-3xl mx-auto px-4">
+      <h2 class="font-heading text-2xl font-bold text-deep-navy mb-6">Frequently asked questions</h2>
+      <div class="space-y-3">
+        {page.faqs.map((f, i) => <FAQAccordion question={f.q} answer={f.a} id={`faq-${i}`} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 bg-sky-50">
+    <div class="max-w-4xl mx-auto px-4">
+      <h2 class="font-heading text-xl font-bold text-deep-navy mb-4">Related services</h2>
+      <div class="flex flex-wrap gap-3">
+        {related.map((r) => (
+          <a href={`/${r.slug}`} class="rounded-lg bg-white px-4 py-2 shadow text-ice-blue font-semibold hover:bg-ice-blue hover:text-white transition-colors">{r.nav}</a>
+        ))}
+        <a href="/services" class="rounded-lg bg-white px-4 py-2 shadow text-ice-blue font-semibold hover:bg-ice-blue hover:text-white transition-colors">All services</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-deep-navy py-12 text-center">
+    <div class="max-w-3xl mx-auto px-4">
+      <h2 class="font-heading text-2xl font-bold text-white">Get a quotation for your AC work in Jaipur</h2>
+      <p class="mt-2 text-gray-300">Call or message us — we reply with a clear written quotation.</p>
+      <a href="/contact" class="mt-5 inline-block bg-arctic-teal text-white px-7 py-3 rounded-xl font-semibold hover:bg-ice-blue">Contact Us</a>
+    </div>
+  </section>
+</BaseLayout>
